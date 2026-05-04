@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<!-- saved from url=(0066)file:///C:/Users/Utilisateur/Downloads/gta_rp_organigramme_v2.html -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Économie GTA RP</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0d0d12;
+  --panel: #13131a;
+  --border: rgba(255,255,255,0.08);
+  --accent: #f5c518;
+  --red: #e63946;
+  --green: #2dc653;
+  --blue: #4cc9f0;
+  --orange: #ff6b2b;
+  --purple: #c77dff;
+  --teal: #06d6a0;
+  --pink: #ff6eb4;
+  --grey: #8ecae6;
+  --text: rgba(255,255,255,0.85);
+  --text-dim: rgba(255,255,255,0.35);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); font-family:'Rajdhani',sans-serif; color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+
+/* ===== HEADER ===== */
+header { position:relative; z-index:20; text-align:center; padding:30px 20px 10px; }
+header h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2rem,5vw,4rem); letter-spacing:8px; background:linear-gradient(135deg,#f5c518,#ff6b2b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+header p { font-size:.8rem; letter-spacing:3px; text-transform:uppercase; color:var(--text-dim); margin-top:4px; }
+
+/* ===== TOOLBAR ===== */
+.toolbar {
+  position:relative; z-index:20;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px;
+  padding:12px 20px;
+  border-bottom:1px solid var(--border);
+  background:rgba(13,13,18,0.8); backdrop-filter:blur(10px);
+}
+
+.btn {
+  font-family:'Rajdhani',sans-serif; font-size:.8rem; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; padding:8px 18px; border-radius:6px; border:1px solid;
+  cursor:pointer; transition:all .2s;
+}
+.btn-edit { background:rgba(245,197,24,.1); border-color:var(--accent); color:var(--accent); }
+.btn-edit:hover, .btn-edit.active { background:var(--accent); color:#000; }
+.btn-add { background:rgba(45,198,83,.1); border-color:var(--green); color:var(--green); }
+.btn-add:hover { background:var(--green); color:#000; }
+.btn-link { background:rgba(76,201,240,.1); border-color:var(--blue); color:var(--blue); }
+.btn-link:hover, .btn-link.active { background:var(--blue); color:#000; }
+.btn-del { background:rgba(230,57,70,.1); border-color:var(--red); color:var(--red); }
+.btn-del:hover { background:var(--red); color:#fff; }
+.btn-save { background:rgba(199,125,255,.1); border-color:var(--purple); color:var(--purple); }
+.btn-save:hover { background:var(--purple); color:#fff; }
+.btn-reset { background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.2); color:var(--text-dim); }
+.btn-reset:hover { background:rgba(255,255,255,.1); color:#fff; }
+
+.toolbar-sep { width:1px; height:28px; background:var(--border); }
+.toolbar-hint { font-size:.7rem; letter-spacing:1px; color:var(--text-dim); }
+
+/* ===== MAIN CANVAS ===== */
+#canvas-wrap {
+  position:relative; z-index:5;
+  padding:24px; min-height:calc(100vh - 160px);
+}
+
+#svg-layer {
+  position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; z-index:1; overflow:visible;
+}
+
+#cards-layer {
+  position:relative; z-index:2;
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+  gap:14px;
+}
+
+/* ===== CARDS ===== */
+.company-card {
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  cursor:pointer;
+  transition:transform .2s, box-shadow .2s, border-color .2s, opacity .2s;
+  position:relative; overflow:hidden;
+  user-select:none;
+}
+.company-card::before {
+  content:''; position:absolute; top:0;left:0;right:0; height:3px; border-radius:10px 10px 0 0;
+  background: var(--c, rgba(255,255,255,.2));
+}
+.company-card:hover { transform:translateY(-3px); }
+.company-card.selected { transform:translateY(-3px); }
+.company-card.link-source { box-shadow:0 0 0 2px var(--blue); }
+.company-card.dimmed { opacity:.2; }
+
+.card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.card-icon { font-size:1.6rem; line-height:1; }
+.card-actions { display:none; gap:4px; }
+.edit-mode .card-actions { display:flex; }
+.card-btn { background:none; border:1px solid var(--border); border-radius:4px; color:var(--text-dim); cursor:pointer; font-size:.65rem; padding:2px 6px; transition:all .15s; }
+.card-btn:hover { border-color:#fff; color:#fff; }
+.card-btn.del { border-color:var(--red); color:var(--red); }
+.card-btn.del:hover { background:var(--red); color:#fff; }
+
+.card-name { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:2px; line-height:1; margin-bottom:2px; }
+.card-sector { font-size:.6rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
+
+.card-section { margin-top:6px; }
+.card-section-title { font-size:.6rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); margin-bottom:3px; }
+.tag-list { display:flex; flex-wrap:wrap; gap:3px; }
+.tag {
+  font-size:.65rem; padding:2px 7px; border-radius:20px;
+  background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+  cursor:default;
+}
+.tag.supply { background:rgba(45,198,83,.1); border-color:rgba(45,198,83,.3); color:var(--green); }
+.tag.produce { background:rgba(76,201,240,.1); border-color:rgba(76,201,240,.3); color:var(--blue); }
+
+.conn-list { margin-top:8px; border-top:1px solid var(--border); padding-top:6px; }
+.conn-item { font-size:.68rem; color:var(--text-dim); padding:1px 0; display:flex; align-items:center; gap:4px; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:1000;
+  display:flex; align-items:center; justify-content:center;
+  backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal {
+  background:var(--panel); border:1px solid var(--border); border-radius:12px;
+  padding:28px; width:min(500px, 94vw); max-height:80vh; overflow-y:auto;
+  transform:translateY(10px); transition:transform .2s;
+}
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal h2 { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:4px; color:var(--accent); margin-bottom:18px; }
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); margin-bottom:5px; }
+.form-group input, .form-group select, .form-group textarea {
+  width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border);
+  border-radius:6px; padding:9px 12px; color:#fff; font-family:'Rajdhani',sans-serif; font-size:.9rem;
+  transition:border-color .2s; outline:none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--accent); }
+.form-group select option { background:var(--panel); }
+.form-group textarea { resize:vertical; min-height:60px; }
+.form-hint { font-size:.65rem; color:var(--text-dim); margin-top:3px; }
+.modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+
+/* ===== LINK PANEL ===== */
+#link-panel {
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+  background:rgba(13,13,18,.95); border:1px solid var(--blue); border-radius:10px;
+  padding:12px 20px; z-index:100; text-align:center;
+  display:none; backdrop-filter:blur(10px);
+}
+#link-panel.visible { display:block; }
+#link-panel p { font-size:.8rem; letter-spacing:1px; color:var(--blue); }
+#link-panel span { font-weight:700; color:#fff; }
+
+/* ===== LEGEND ===== */
+.legend { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:10px 20px; position:relative; z-index:20; }
+.legend-item { display:flex; align-items:center; gap:5px; font-size:.7rem; letter-spacing:1px; text-transform:uppercase; color:var(--text-dim); cursor:pointer; transition:color .2s; }
+.legend-item:hover { color:#fff; }
+.legend-dot { width:8px; height:8px; border-radius:50%; }
+
+/* Tooltip */
+.tooltip { position:fixed; background:rgba(10,10,15,.95); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:.7rem; pointer-events:none; z-index:500; opacity:0; transition:opacity .15s; max-width:180px; }
+
+/* LINK lines */
+path.conn-path { pointer-events:stroke; cursor:pointer; }
+path.conn-path:hover { stroke-width:3 !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Économie du Serveur</h1>
+  <p>GTA RP — Organigramme interactif &amp; éditable</p>
+</header>
+
+<div class="legend" id="legend"><div class="legend-item"><div class="legend-dot" style="background:#c9a96e"></div>Matières Premières</div><div class="legend-item"><div class="legend-dot" style="background:#ff6b2b"></div>Fabrication</div><div class="legend-item"><div class="legend-dot" style="background:#2dc653"></div>Agriculture / Chasse / Pêche</div><div class="legend-item"><div class="legend-dot" style="background:#4cc9f0"></div>Restauration &amp; Bars</div><div class="legend-item"><div class="legend-dot" style="background:#8ecae6"></div>Services</div><div class="legend-item"><div class="legend-dot" style="background:#e63946"></div>Crime / Illégal</div><div class="legend-item"><div class="legend-dot" style="background:#c77dff"></div>Sécurité</div><div class="legend-item"><div class="legend-dot" style="background:#f5c518"></div>Finance</div></div>
+
+<div class="toolbar">
+  <button class="btn btn-edit" id="btnEdit" onclick="toggleEdit()">✏️ Mode Édition</button>
+  <div class="toolbar-sep"></div>
+  <button class="btn btn-add" id="btnAdd" onclick="openAddModal()" style="display: none;">＋ Entreprise</button>
+  <button class="btn btn-link active" id="btnLink" onclick="toggleLinkMode()" style="display: none;">🔗 Lier</button>
+  <button class="btn btn-del" id="btnDelLink" onclick="startDelLink()" style="display: none;">✂️ Suppr. lien</button>
+  <div class="toolbar-sep" id="sepSave" style="display: none;"></div>
+  <button class="btn btn-save" id="btnSave" onclick="saveData()" style="display: none;">💾 Sauvegarder</button>
+  <button class="btn btn-reset" onclick="resetData()" style="display: none;" id="btnReset">↺ Réinitialiser</button>
+  <div class="toolbar-sep"></div>
+  <span class="toolbar-hint" id="hintText">Cliquez sur une entreprise pour voir ses connexions</span>
+</div>
+
+<div id="canvas-wrap">
+  <svg id="svg-layer"><path d="M135.3409023284912,269.5923309326172 C324.7016941070557,269.5923309326172 419.38208999633787,272.5923309326172 608.7428817749023,272.5923309326172" class="conn-path" fill="none" stroke="#c9a96e" stroke-width="1.5" opacity="0.18" data-idx="0"></path><path d="M372.0383529663086,272.5923309326172 C466.7201644897461,272.5923309326172 514.0610702514648,272.5923309326172 608.7428817749023,272.5923309326172" class="conn-path" fill="none" stroke="#c9a96e" stroke-width="1.5" opacity="0.18" data-idx="1"></path><path d="M608.7428817749023,272.5923309326172 C987.4701278686523,272.5923309326172 1176.8337509155274,272.5923309326172 1555.5609970092773,272.5923309326172" class="conn-path" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity="0.18" data-idx="2"></path><path d="M608.7428817749023,272.5923309326172 C419.38208999633787,272.5923309326172 324.7016941070557,667.2017059326172 135.3409023284912,667.2017059326172" class="conn-path" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity="0.18" data-idx="3"></path><path d="M608.7428817749023,272.5923309326172 C514.0610702514648,272.5923309326172 466.7201644897461,667.2017059326172 372.0383529663086,667.2017059326172" class="conn-path" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity="0.18" data-idx="4"></path><path d="M608.7428817749023,272.5923309326172 C608.7428817749023,272.5923309326172 608.7428817749023,667.2017059326172 608.7428817749023,667.2017059326172" class="conn-path" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity="0.18" data-idx="5"></path><path d="M608.7428817749023,272.5923309326172 C703.4246932983399,272.5923309326172 750.7655990600585,667.2017059326172 845.4474105834961,667.2017059326172" class="conn-path" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity="0.18" data-idx="6"></path><path d="M608.7428817749023,272.5923309326172 C892.7883407592774,272.5923309326172 1034.8110702514648,272.5923309326172 1318.8565292358398,272.5923309326172" class="conn-path" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity="0.18" data-idx="7"></path><path d="M845.4474105834961,272.5923309326172 C1129.4928451538085,272.5923309326172 1271.515562438965,272.5923309326172 1555.5609970092773,272.5923309326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="8"></path><path d="M845.4474105834961,272.5923309326172 C561.4048072814942,272.5923309326172 419.3835056304932,667.2017059326172 135.3409023284912,667.2017059326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="9"></path><path d="M845.4474105834961,272.5923309326172 C750.7655990600585,272.5923309326172 703.4246932983399,667.2017059326172 608.7428817749023,667.2017059326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="10"></path><path d="M1082.1519393920898,272.5923309326172 C1271.515562438965,272.5923309326172 1366.1973739624023,272.5923309326172 1555.5609970092773,272.5923309326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="11"></path><path d="M1082.1519393920898,272.5923309326172 C798.1065048217773,272.5923309326172 656.0837875366211,667.2017059326172 372.0383529663086,667.2017059326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="12"></path><path d="M1082.1519393920898,272.5923309326172 C892.7883163452149,272.5923309326172 798.1065048217773,272.5923309326172 608.7428817749023,272.5923309326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="13"></path><path d="M1318.8565292358398,272.5923309326172 C1413.5383163452148,272.5923309326172 1460.8792098999024,272.5923309326172 1555.5609970092773,272.5923309326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="14"></path><path d="M1318.8565292358398,272.5923309326172 C845.4502784729004,272.5923309326172 608.7471530914306,667.2017059326172 135.3409023284912,667.2017059326172" class="conn-path" fill="none" stroke="#2dc653" stroke-width="1.5" opacity="0.18" data-idx="15"></path><path d="M135.3409023284912,269.5923309326172 C608.7471530914306,269.5923309326172 845.4502784729004,272.5923309326172 1318.8565292358398,272.5923309326172" class="conn-path" fill="none" stroke="#c9a96e" stroke-width="1.5" opacity="0.18" data-idx="16"></path><path d="M372.0383529663086,272.5923309326172 C561.4019760131836,272.5923309326172 656.0837875366211,667.2017059326172 845.4474105834961,667.2017059326172" class="conn-path" fill="none" stroke="#c9a96e" stroke-width="1.5" opacity="0.18" data-idx="17"></path><path d="M1555.5609970092773,272.5923309326172 C1082.1519393920898,272.5923309326172 845.4474105834961,667.2017059326172 372.0383529663086,667.2017059326172" class="conn-path" fill="none" stroke="#4cc9f0" stroke-width="1.5" opacity="0.18" data-idx="18"></path></svg>
+  <div id="cards-layer" class=""><div class="company-card" id="card-youtool" data-id="youtool" style="--c: #c9a96e;">
+      <div class="card-top">
+        <span class="card-icon">🏪</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;youtool&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;youtool&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Youtool</div>
+      <div class="card-sector">Matières Premières</div>
+      
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Cacao</span><span class="tag produce">Grain de café</span><span class="tag produce">Verre</span><span class="tag produce">Plastiques</span><span class="tag produce">Sucre</span><span class="tag produce">Eau</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>→</span> Fournit matières premières → <b>LTD</b></div><div class="conn-item"><span>→</span> Vend appâts / matériel → <b>Chasse &amp; Pêche</b></div></div>
+    </div><div class="company-card" id="card-postop" data-id="postop" style="--c: #c9a96e;">
+      <div class="card-top">
+        <span class="card-icon">🚐</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;postop&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;postop&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Post Op</div>
+      <div class="card-sector">Matières Premières</div>
+      
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Cacao</span><span class="tag produce">Grain de café</span><span class="tag produce">Verre</span><span class="tag produce">Plastiques</span><span class="tag produce">Sucre</span><span class="tag produce">Eau</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>→</span> Fournit matières premières → <b>LTD</b></div><div class="conn-item"><span>→</span> Fournit matériel / plastiques → <b>Mécanique</b></div></div>
+    </div><div class="company-card" id="card-ltd" data-id="ltd" style="--c: #ff6b2b;">
+      <div class="card-top">
+        <span class="card-icon">🏬</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;ltd&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;ltd&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">LTD</div>
+      <div class="card-sector">Fabrication</div>
+      <div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list"><span class="tag supply">Cacao</span><span class="tag supply">Grain de café</span><span class="tag supply">Verre</span><span class="tag supply">Plastiques</span><span class="tag supply">Sucre</span><span class="tag supply">Eau</span><span class="tag supply">Lait</span><span class="tag supply">Farine</span><span class="tag supply">Légumes</span></div></div>
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Bouteilles</span><span class="tag produce">Tasses</span><span class="tag produce">Chocolats</span><span class="tag produce">Café moulu</span><span class="tag produce">Sandwich</span><span class="tag produce">Boissons soft</span><span class="tag produce">Viennoiseries</span><span class="tag produce">Eau</span><span class="tag produce">Glaces</span><span class="tag produce">Appâts de pêche</span><span class="tag produce">Kit de nettoyage</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>←</span> Fournit matières premières  <b>Youtool</b></div><div class="conn-item"><span>←</span> Fournit matières premières  <b>Post Op</b></div><div class="conn-item"><span>→</span> Fournit bouteilles / boissons → <b>Restaurant</b></div><div class="conn-item"><span>→</span> Fournit bouteilles / boissons → <b>Bar</b></div><div class="conn-item"><span>→</span> Fournit tasses / café moulu → <b>Café</b></div><div class="conn-item"><span>→</span> Fournit bouteilles → <b>Boîte de Nuits</b></div><div class="conn-item"><span>→</span> Fournit kits de nettoyage → <b>Mécanique</b></div><div class="conn-item"><span>→</span> Fournit appâts de pêche → <b>Chasse &amp; Pêche</b></div><div class="conn-item"><span>←</span> Fournit lait / farine / légumes  <b>Ferme</b></div></div>
+    </div><div class="company-card" id="card-vignoble" data-id="vignoble" style="--c: #2dc653;">
+      <div class="card-top">
+        <span class="card-icon">🍇</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;vignoble&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;vignoble&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Vignoble</div>
+      <div class="card-sector">Agriculture / Chasse / Pêche</div>
+      
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Raisin</span><span class="tag produce">Alcool</span><span class="tag produce">Vin</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>→</span> Fournit alcool / vin → <b>Restaurant</b></div><div class="conn-item"><span>→</span> Fournit alcool / vin → <b>Bar</b></div><div class="conn-item"><span>→</span> Fournit alcool → <b>Boîte de Nuits</b></div></div>
+    </div><div class="company-card" id="card-ferme" data-id="ferme" style="--c: #2dc653;">
+      <div class="card-top">
+        <span class="card-icon">🌾</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;ferme&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;ferme&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Ferme</div>
+      <div class="card-sector">Agriculture / Chasse / Pêche</div>
+      
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Viandes</span><span class="tag produce">Légumes</span><span class="tag produce">Lait</span><span class="tag produce">Œufs</span><span class="tag produce">Céréales</span><span class="tag produce">Farine</span><span class="tag produce">Fromages</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>→</span> Fournit viandes / légumes / fromages → <b>Restaurant</b></div><div class="conn-item"><span>→</span> Fournit lait / œufs → <b>Café</b></div><div class="conn-item"><span>→</span> Fournit lait / farine / légumes → <b>LTD</b></div></div>
+    </div><div class="company-card" id="card-chasse" data-id="chasse" style="--c: #2dc653;">
+      <div class="card-top">
+        <span class="card-icon">🎣</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;chasse&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;chasse&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Chasse &amp; Pêche</div>
+      <div class="card-sector">Agriculture / Chasse / Pêche</div>
+      <div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list"><span class="tag supply">Appâts de pêche</span></div></div>
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Poissons</span><span class="tag produce">Gibier / Viandes sauvages</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>←</span> Fournit appâts de pêche  <b>LTD</b></div><div class="conn-item"><span>→</span> Fournit poissons / gibier → <b>Restaurant</b></div><div class="conn-item"><span>→</span> Fournit snacks / gibier → <b>Bar</b></div><div class="conn-item"><span>←</span> Vend appâts / matériel  <b>Youtool</b></div></div>
+    </div><div class="company-card" id="card-restaurant" data-id="restaurant" style="--c: #4cc9f0;">
+      <div class="card-top">
+        <span class="card-icon">🍽️</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;restaurant&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;restaurant&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Restaurant</div>
+      <div class="card-sector">Restauration &amp; Bars</div>
+      <div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list"><span class="tag supply">Viandes</span><span class="tag supply">Légumes</span><span class="tag supply">Poissons</span><span class="tag supply">Fromages</span><span class="tag supply">Alcool</span><span class="tag supply">Viennoiseries</span><span class="tag supply">Bouteilles</span><span class="tag supply">Tasses</span></div></div>
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Plats cuisinés</span><span class="tag produce">Boissons servies</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>←</span> Fournit bouteilles / boissons  <b>LTD</b></div><div class="conn-item"><span>←</span> Fournit alcool / vin  <b>Vignoble</b></div><div class="conn-item"><span>←</span> Fournit viandes / légumes / fromages  <b>Ferme</b></div><div class="conn-item"><span>←</span> Fournit poissons / gibier  <b>Chasse &amp; Pêche</b></div><div class="conn-item"><span>→</span> Fournit des desserts → <b>Café</b></div></div>
+    </div><div class="company-card" id="card-bar" data-id="bar" style="--c: #4cc9f0;">
+      <div class="card-top">
+        <span class="card-icon">🍸</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;bar&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;bar&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Bar</div>
+      <div class="card-sector">Restauration &amp; Bars</div>
+      <div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list"><span class="tag supply">Alcool</span><span class="tag supply">Bouteilles</span><span class="tag supply">Boissons soft</span><span class="tag supply">Snacks</span></div></div>
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Boissons servies</span><span class="tag produce">Petits snacks</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>←</span> Fournit bouteilles / boissons  <b>LTD</b></div><div class="conn-item"><span>←</span> Fournit alcool / vin  <b>Vignoble</b></div><div class="conn-item"><span>←</span> Fournit snacks / gibier  <b>Chasse &amp; Pêche</b></div></div>
+    </div><div class="company-card" id="card-cafe" data-id="cafe" style="--c: #4cc9f0;">
+      <div class="card-top">
+        <span class="card-icon">☕</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;cafe&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;cafe&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Café</div>
+      <div class="card-sector">Restauration &amp; Bars</div>
+      <div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list"><span class="tag supply">Grain de café</span><span class="tag supply">Café moulu</span><span class="tag supply">Tasses</span><span class="tag supply">Lait</span><span class="tag supply">Sucre</span><span class="tag supply">Viennoiseries</span></div></div>
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Boissons chaudes</span><span class="tag produce">Snacks</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>←</span> Fournit tasses / café moulu  <b>LTD</b></div><div class="conn-item"><span>←</span> Fournit lait / œufs  <b>Ferme</b></div><div class="conn-item"><span>←</span> Fournit des desserts  <b>Restaurant</b></div></div>
+    </div><div class="company-card" id="card-nightclub" data-id="nightclub" style="--c: #4cc9f0;">
+      <div class="card-top">
+        <span class="card-icon">🎵</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;nightclub&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;nightclub&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Boîte de Nuits</div>
+      <div class="card-sector">Restauration &amp; Bars</div>
+      <div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list"><span class="tag supply">Alcool</span><span class="tag supply">Bouteilles</span><span class="tag supply">Boissons soft</span></div></div>
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Boissons servies</span><span class="tag produce">Snacks</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>←</span> Fournit bouteilles  <b>LTD</b></div><div class="conn-item"><span>←</span> Fournit alcool  <b>Vignoble</b></div></div>
+    </div><div class="company-card" id="card-mecanique" data-id="mecanique" style="--c: #8ecae6;">
+      <div class="card-top">
+        <span class="card-icon">🔧</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal(&#39;mecanique&#39;,event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard(&#39;mecanique&#39;,event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">Mécanique</div>
+      <div class="card-sector">Services</div>
+      <div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list"><span class="tag supply">Kit de nettoyage</span><span class="tag supply">Métaux</span></div></div>
+      <div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list"><span class="tag produce">Réparations véhicules</span><span class="tag produce">Vente pièces</span><span class="tag produce">Kit nettoyage (revente)</span></div></div>
+      <div class="conn-list"><div class="conn-item"><span>←</span> Fournit kits de nettoyage  <b>LTD</b></div><div class="conn-item"><span>←</span> Fournit matériel / plastiques  <b>Post Op</b></div></div>
+    </div></div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Modifier Entreprise</h2>
+    <div class="form-group">
+      <label>Nom</label>
+      <input type="text" id="fName" placeholder="Ex: Vignoble du Soleil">
+    </div>
+    <div class="form-group">
+      <label>Icône (emoji)</label>
+      <input type="text" id="fIcon" placeholder="🍇" maxlength="4">
+    </div>
+    <div class="form-group">
+      <label>Secteur</label>
+      <select id="fSector">
+        <option value="matieres">🟤 Matières Premières</option>
+        <option value="fabrication">🟠 Fabrication</option>
+        <option value="agriculture">🟢 Agriculture / Chasse / Pêche</option>
+        <option value="restauration">🔵 Restauration &amp; Bars</option>
+        <option value="services">⚪ Services</option>
+        <option value="crime">🔴 Crime / Illégal</option>
+        <option value="securite">🟣 Sécurité / Police</option>
+        <option value="finance">🟡 Finance</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Matières premières consommées</label>
+      <input type="text" id="fSupply" placeholder="Cacao, Grain de café, Sucre...">
+      <div class="form-hint">Séparées par des virgules</div>
+    </div>
+    <div class="form-group">
+      <label>Produits / services fournis</label>
+      <input type="text" id="fProduce" placeholder="Chocolat, Café moulu, Bouteilles...">
+      <div class="form-hint">Séparées par des virgules</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-reset" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-save" onclick="saveCard()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Link Label Modal -->
+<div class="modal-overlay" id="linkLabelModal">
+  <div class="modal">
+    <h2>Détail du lien</h2>
+    <div class="form-group">
+      <label>Description du lien</label>
+      <input type="text" id="fLinkLabel" placeholder="Ex: Fournit alcool">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-reset" onclick="cancelLink()">Annuler</button>
+      <button class="btn btn-link" onclick="confirmLink()">Créer le lien</button>
+    </div>
+  </div>
+</div>
+
+<div id="link-panel" class="">
+  <p>🔗 Cliquez sur une 2ème entreprise pour créer le lien avec <span id="linkSourceName">Restaurant</span></p>
+  <button class="btn btn-reset" style="margin-top:8px;font-size:.7rem" onclick="cancelLink()">Annuler</button>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ===================== DATA =====================
+const SECTOR_COLORS = {
+  matieres:    { color:'#c9a96e', label:'Matières Premières' },
+  fabrication: { color:'#ff6b2b', label:'Fabrication' },
+  agriculture: { color:'#2dc653', label:'Agriculture / Chasse / Pêche' },
+  restauration:{ color:'#4cc9f0', label:'Restauration & Bars' },
+  services:    { color:'#8ecae6', label:'Services' },
+  crime:       { color:'#e63946', label:'Crime / Illégal' },
+  securite:    { color:'#c77dff', label:'Sécurité' },
+  finance:     { color:'#f5c518', label:'Finance' },
+};
+
+const DEFAULT_DATA = {
+  cards: [
+    { id:'youtool',   name:'Youtool',           icon:'🏪', sector:'matieres',    supply:[], produce:['Cacao','Grain de café','Verre','Plastiques','Sucre','Eau'] },
+    { id:'postop',    name:'Post Op',            icon:'🚐', sector:'matieres',    supply:[], produce:['Cacao','Grain de café','Verre','Plastiques','Sucre','Eau'] },
+    { id:'ltd',       name:'LTD',                icon:'🏬', sector:'fabrication', supply:['Cacao','Grain de café','Verre','Plastiques','Sucre','Eau','Lait','Farine','Légumes'], produce:['Bouteilles','Tasses','Chocolats','Café moulu','Sandwich','Boissons soft','Viennoiseries','Eau','Glaces','Appâts de pêche','Kit de nettoyage'] },
+    { id:'vignoble',  name:'Vignoble',           icon:'🍇', sector:'agriculture', supply:[], produce:['Raisin','Alcool','Vin'] },
+    { id:'ferme',     name:'Ferme',              icon:'🌾', sector:'agriculture', supply:[], produce:['Viandes','Légumes','Lait','Œufs','Céréales','Farine','Fromages'] },
+    { id:'chasse',    name:'Chasse & Pêche',     icon:'🎣', sector:'agriculture', supply:['Appâts de pêche'], produce:['Poissons','Gibier / Viandes sauvages'] },
+    { id:'restaurant',name:'Restaurant',         icon:'🍽️', sector:'restauration',supply:['Viandes','Légumes','Poissons','Fromages','Alcool','Viennoiseries','Bouteilles','Tasses'], produce:['Plats cuisinés','Boissons servies'] },
+    { id:'bar',       name:'Bar',                icon:'🍸', sector:'restauration',supply:['Alcool','Bouteilles','Boissons soft','Snacks'], produce:['Boissons servies','Petits snacks'] },
+    { id:'cafe',      name:'Café',               icon:'☕', sector:'restauration',supply:['Grain de café','Café moulu','Tasses','Lait','Sucre','Viennoiseries'], produce:['Boissons chaudes','Snacks'] },
+    { id:'nightclub', name:'Boîte de Nuits',     icon:'🎵', sector:'restauration',supply:['Alcool','Bouteilles','Boissons soft'], produce:['Boissons servies','Snacks'] },
+    { id:'mecanique', name:'Mécanique',          icon:'🔧', sector:'services',    supply:['Kit de nettoyage','Métaux'], produce:['Réparations véhicules','Vente pièces','Kit nettoyage (revente)'] },
+  ],
+  links: [
+    { from:'youtool',   to:'ltd',       label:'Fournit matières premières' },
+    { from:'postop',    to:'ltd',       label:'Fournit matières premières' },
+    { from:'ltd',       to:'restaurant',label:'Fournit bouteilles / boissons' },
+    { from:'ltd',       to:'bar',       label:'Fournit bouteilles / boissons' },
+    { from:'ltd',       to:'cafe',      label:'Fournit tasses / café moulu' },
+    { from:'ltd',       to:'nightclub', label:'Fournit bouteilles' },
+    { from:'ltd',       to:'mecanique', label:'Fournit kits de nettoyage' },
+    { from:'ltd',       to:'chasse',    label:'Fournit appâts de pêche' },
+    { from:'vignoble',  to:'restaurant',label:'Fournit alcool / vin' },
+    { from:'vignoble',  to:'bar',       label:'Fournit alcool / vin' },
+    { from:'vignoble',  to:'nightclub', label:'Fournit alcool' },
+    { from:'ferme',     to:'restaurant',label:'Fournit viandes / légumes / fromages' },
+    { from:'ferme',     to:'cafe',      label:'Fournit lait / œufs' },
+    { from:'ferme',     to:'ltd',       label:'Fournit lait / farine / légumes' },
+    { from:'chasse',    to:'restaurant',label:'Fournit poissons / gibier' },
+    { from:'chasse',    to:'bar',       label:'Fournit snacks / gibier' },
+    { from:'youtool',   to:'chasse',    label:'Vend appâts / matériel' },
+    { from:'postop',    to:'mecanique', label:'Fournit matériel / plastiques' },
+  ]
+};
+
+let data = JSON.parse(localStorage.getItem('gta_rp_data') || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+// ===================== STATE =====================
+let editMode    = false;
+let linkMode    = false;
+let delLinkMode = false;
+let linkSource  = null;
+let activeCard  = null;
+let editingId   = null;
+let pendingLink = null;
+
+// ===================== RENDER =====================
+function render() {
+  renderLegend();
+  renderCards();
+  setTimeout(renderLinks, 80);
+}
+
+function renderLegend() {
+  const el = document.getElementById('legend');
+  el.innerHTML = Object.entries(SECTOR_COLORS).map(([k,v])=>
+    `<div class="legend-item"><div class="legend-dot" style="background:${v.color}"></div>${v.label}</div>`
+  ).join('');
+}
+
+function renderCards() {
+  const layer = document.getElementById('cards-layer');
+  layer.innerHTML = '';
+  data.cards.forEach(card => {
+    const c = SECTOR_COLORS[card.sector] || { color:'#888' };
+    const supplyTags = (card.supply||[]).map(s=>`<span class="tag supply">${s}</span>`).join('');
+    const produceTags = (card.produce||[]).map(s=>`<span class="tag produce">${s}</span>`).join('');
+
+    // Find connections
+    const conns = data.links.filter(l=>l.from===card.id||l.to===card.id);
+    const connHtml = conns.map(l=>{
+      const other = l.from===card.id ? l.to : l.from;
+      const otherCard = data.cards.find(x=>x.id===other);
+      const arrow = l.from===card.id ? '→' : '←';
+      return `<div class="conn-item"><span>${arrow}</span> ${l.label} ${l.from===card.id?'→':''} <b>${otherCard?otherCard.name:other}</b></div>`;
+    }).join('');
+
+    const div = document.createElement('div');
+    div.className = 'company-card';
+    div.id = 'card-'+card.id;
+    div.dataset.id = card.id;
+    div.style.setProperty('--c', c.color);
+    div.innerHTML = `
+      <div class="card-top">
+        <span class="card-icon">${card.icon}</span>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openEditModal('${card.id}',event)">✏️</button>
+          <button class="card-btn del" onclick="deleteCard('${card.id}',event)">✕</button>
+        </div>
+      </div>
+      <div class="card-name">${card.name}</div>
+      <div class="card-sector">${c.label}</div>
+      ${supplyTags ? `<div class="card-section"><div class="card-section-title">🔽 Consomme</div><div class="tag-list">${supplyTags}</div></div>` : ''}
+      ${produceTags ? `<div class="card-section"><div class="card-section-title">🔼 Produit</div><div class="tag-list">${produceTags}</div></div>` : ''}
+      ${conns.length ? `<div class="conn-list">${connHtml}</div>` : ''}
+    `;
+    div.addEventListener('click', () => onCardClick(card.id));
+    layer.appendChild(div);
+  });
+  if (editMode) layer.classList.add('edit-mode');
+  else layer.classList.remove('edit-mode');
+}
+
+function renderLinks() {
+  const svg = document.getElementById('svg-layer');
+  svg.innerHTML = '';
+  const wrap = document.getElementById('canvas-wrap');
+  const wRect = wrap.getBoundingClientRect();
+
+  data.links.forEach((link, idx) => {
+    const fromEl = document.getElementById('card-'+link.from);
+    const toEl   = document.getElementById('card-'+link.to);
+    if (!fromEl || !toEl) return;
+
+    const fR = fromEl.getBoundingClientRect();
+    const tR = toEl.getBoundingClientRect();
+    const fx = fR.left - wRect.left + fR.width/2;
+    const fy = fR.top  - wRect.top  + fR.height/2;
+    const tx = tR.left - wRect.left + tR.width/2;
+    const ty = tR.top  - wRect.top  + tR.height/2;
+
+    const dx = tx-fx, dy = ty-fy;
+    const fromSec = (data.cards.find(c=>c.id===link.from)||{}).sector||'services';
+    const col = (SECTOR_COLORS[fromSec]||{}).color||'#888';
+
+    const isActive = activeCard && (link.from===activeCard||link.to===activeCard);
+    const isDimmed = activeCard && !isActive;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', `M${fx},${fy} C${fx+dx*.4},${fy} ${tx-dx*.4},${ty} ${tx},${ty}`);
+    path.setAttribute('class','conn-path');
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke', col);
+    path.setAttribute('stroke-width', isActive ? '2.5' : '1.5');
+    path.setAttribute('opacity', isDimmed ? '0.03' : isActive ? '0.85' : '0.18');
+    path.setAttribute('data-idx', idx);
+
+    path.addEventListener('mouseenter', e => {
+      const tt = document.getElementById('tooltip');
+      tt.textContent = link.label;
+      tt.style.opacity='1';
+    });
+    path.addEventListener('mousemove', e => {
+      const tt = document.getElementById('tooltip');
+      tt.style.left=(e.clientX+12)+'px'; tt.style.top=(e.clientY+8)+'px';
+    });
+    path.addEventListener('mouseleave', () => { document.getElementById('tooltip').style.opacity='0'; });
+    path.addEventListener('click', () => {
+      if (delLinkMode) { deleteLink(idx); }
+    });
+    svg.appendChild(path);
+  });
+}
+
+// ===================== INTERACTIONS =====================
+function onCardClick(id) {
+  if (editMode && linkMode) {
+    if (!linkSource) {
+      linkSource = id;
+      document.getElementById('card-'+id).classList.add('link-source');
+      document.getElementById('linkSourceName').textContent = data.cards.find(c=>c.id===id)?.name||id;
+      document.getElementById('link-panel').classList.add('visible');
+    } else if (linkSource !== id) {
+      pendingLink = { from: linkSource, to: id };
+      document.getElementById('fLinkLabel').value = '';
+      document.getElementById('linkLabelModal').classList.add('open');
+    }
+    return;
+  }
+  if (delLinkMode) return;
+
+  if (activeCard === id) {
+    activeCard = null;
+    document.querySelectorAll('.company-card').forEach(c=>c.classList.remove('selected','dimmed'));
+  } else {
+    activeCard = id;
+    document.querySelectorAll('.company-card').forEach(c=>{
+      c.classList.remove('selected','dimmed');
+      const cid = c.dataset.id;
+      const linked = data.links.some(l=>(l.from===id&&l.to===cid)||(l.to===id&&l.from===cid));
+      if (cid===id) c.classList.add('selected');
+      else if (!linked) c.classList.add('dimmed');
+    });
+  }
+  renderLinks();
+}
+
+// ===================== EDIT MODE =====================
+function toggleEdit() {
+  editMode = !editMode;
+  const btn = document.getElementById('btnEdit');
+  btn.classList.toggle('active', editMode);
+  btn.textContent = editMode ? '✏️ Mode Édition ON' : '✏️ Mode Édition';
+  ['btnAdd','btnLink','btnDelLink','btnSave','btnReset','sepSave'].forEach(id=>{
+    document.getElementById(id).style.display = editMode ? '' : 'none';
+  });
+  document.getElementById('hintText').textContent = editMode
+    ? 'Ajoutez, modifiez ou reliez des entreprises'
+    : 'Cliquez sur une entreprise pour voir ses connexions';
+  if (!editMode) { linkMode=false; delLinkMode=false; cancelLink(); }
+  renderCards();
+}
+
+function toggleLinkMode() {
+  delLinkMode = false;
+  linkMode = !linkMode;
+  document.getElementById('btnLink').classList.toggle('active', linkMode);
+  document.getElementById('btnDelLink').classList.remove('active');
+  document.getElementById('hintText').textContent = linkMode
+    ? 'Cliquez sur 2 entreprises pour les relier'
+    : 'Mode lien désactivé';
+  if (!linkMode) cancelLink();
+}
+
+function startDelLink() {
+  linkMode = false;
+  delLinkMode = !delLinkMode;
+  document.getElementById('btnDelLink').classList.toggle('active', delLinkMode);
+  document.getElementById('btnLink').classList.remove('active');
+  cancelLink();
+  document.getElementById('hintText').textContent = delLinkMode
+    ? 'Cliquez sur une ligne pour la supprimer'
+    : 'Mode suppression désactivé';
+}
+
+function cancelLink() {
+  if (linkSource) document.getElementById('card-'+linkSource)?.classList.remove('link-source');
+  linkSource = null; pendingLink = null;
+  document.getElementById('link-panel').classList.remove('visible');
+  document.getElementById('linkLabelModal').classList.remove('open');
+}
+
+function confirmLink() {
+  if (!pendingLink) return;
+  const label = document.getElementById('fLinkLabel').value.trim() || 'Fournit / Utilise';
+  data.links.push({ ...pendingLink, label });
+  cancelLink();
+  render();
+}
+
+function deleteLink(idx) {
+  if (!confirm('Supprimer ce lien ?')) return;
+  data.links.splice(idx,1);
+  renderCards();
+  setTimeout(renderLinks, 80);
+}
+
+// ===================== CARD CRUD =====================
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Nouvelle Entreprise';
+  document.getElementById('fName').value=''; document.getElementById('fIcon').value='🏢';
+  document.getElementById('fSector').value='services';
+  document.getElementById('fSupply').value=''; document.getElementById('fProduce').value='';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditModal(id, e) {
+  e.stopPropagation();
+  editingId = id;
+  const card = data.cards.find(c=>c.id===id);
+  document.getElementById('modalTitle').textContent = 'Modifier Entreprise';
+  document.getElementById('fName').value = card.name;
+  document.getElementById('fIcon').value = card.icon;
+  document.getElementById('fSector').value = card.sector;
+  document.getElementById('fSupply').value = (card.supply||[]).join(', ');
+  document.getElementById('fProduce').value = (card.produce||[]).join(', ');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function saveCard() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) return alert('Nom requis');
+  const icon    = document.getElementById('fIcon').value.trim() || '🏢';
+  const sector  = document.getElementById('fSector').value;
+  const supply  = document.getElementById('fSupply').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const produce = document.getElementById('fProduce').value.split(',').map(s=>s.trim()).filter(Boolean);
+
+  if (editingId) {
+    const idx = data.cards.findIndex(c=>c.id===editingId);
+    data.cards[idx] = { ...data.cards[idx], name, icon, sector, supply, produce };
+  } else {
+    const id = name.toLowerCase().replace(/[^a-z0-9]/g,'_')+'_'+Date.now();
+    data.cards.push({ id, name, icon, sector, supply, produce });
+  }
+  closeModal();
+  render();
+}
+
+function deleteCard(id, e) {
+  e.stopPropagation();
+  const card = data.cards.find(c=>c.id===id);
+  if (!confirm(`Supprimer "${card?.name}" et tous ses liens ?`)) return;
+  data.cards = data.cards.filter(c=>c.id!==id);
+  data.links = data.links.filter(l=>l.from!==id&&l.to!==id);
+  render();
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); editingId=null; }
+
+// ===================== SAVE / RESET =====================
+function saveData() {
+  localStorage.setItem('gta_rp_data', JSON.stringify(data));
+  const btn = document.getElementById('btnSave');
+  btn.textContent = '✅ Sauvegardé!';
+  setTimeout(()=>{ btn.textContent='💾 Sauvegarder'; },2000);
+}
+
+function resetData() {
+  if (!confirm('Réinitialiser vers les données de base ? Les modifications seront perdues.')) return;
+  localStorage.removeItem('gta_rp_data');
+  data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  render();
+}
+
+// ===================== INIT =====================
+render();
+window.addEventListener('resize', ()=>{ clearTimeout(window._rt); window._rt=setTimeout(renderLinks,100); });
+</script>
+
+
+</body></html>
